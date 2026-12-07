@@ -8,7 +8,7 @@
 
 # Vue / Node
 **/node_modules/
-**/dist/
+src/frontend/xingchi-web/dist/
 **/.vite/
 *.tsbuildinfo
 vite.config.js
