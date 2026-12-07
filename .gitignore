@@ -1,0 +1,30 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Vue / Node
+**/node_modules/
+**/dist/
+**/.vite/
+npm-debug.log*
+yarn-error.log*
+
+# 本地配置与敏感信息（数据库密码不入库）
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/.env.local
+**/.env.*.local
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store

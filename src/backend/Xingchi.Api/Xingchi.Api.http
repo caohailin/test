@@ -1,0 +1,6 @@
+@Xingchi.Api_HostAddress = http://localhost:5268
+
+GET {{Xingchi.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
