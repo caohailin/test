@@ -1,0 +1,7 @@
+body { background: #f2f5f9; }
+.layui-logo { font-size: 15px; font-weight: 600; }
+.layui-body { bottom: 40px; }
+.layui-footer { height: 40px; line-height: 40px; text-align: center; background: #fff; border-top: 1px solid #e6e6e6; }
+.layui-card { border-radius: 4px; }
+.page .layui-card-body { line-height: 1.8; }
+#metaForm { padding-top: 10px; }

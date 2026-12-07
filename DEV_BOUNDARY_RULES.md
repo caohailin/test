@@ -59,7 +59,7 @@
 | BR-2-01 | 后端 MUST 使用 .NET 6.0 及以上版本（LTS），禁止使用其他后端语言/框架。 |
 | BR-2-02 | 数据库 MUST 使用 PostgreSQL，承载业务库与元数据库；禁止使用 MySQL/SQL Server/SQLite 作为服务端主库（SQLite 仅允许用于 Android 本地队列）。 |
 | BR-2-03 | 数据访问 MUST 通过 ORM 统一；禁止手写 SQL 绕过 ORM（对应 B3）。 |
-| BR-2-04 | Web 前端 MUST 使用 Vue 3 + TypeScript + Vite + Element Plus + Pinia + Vue Router。 |
+| BR-2-04 | Web 前端 MUST 使用**纯静态前端**（HTML + CSS + 原生 JavaScript + Layui 2.9.27），禁止引入 Node.js/npm/Vite/构建步骤；此条为 2026-12-07 用户最新指令，覆盖原"Vue 3 + TypeScript + Vite"决策（见第 13 节）。 |
 | BR-2-05 | Android 现场端 MUST 使用 uni-app（Vue 语法），拍照与上传走原生能力。 |
 | BR-2-06 | 其余依赖组件的具体版本在实现阶段锁定，并在 README 标明；**不得在需求/代码中臆造版本号**。 |
 | BR-2-07 | 三端 MUST 共用同一套后端 API 与元数据定义；禁止"三套表单三套逻辑"。 |
@@ -444,3 +444,18 @@ END WHERE sign_entity_code IS NULL;
 | BR-12-10 | **不反向**依赖架构分层；**不重复**实现平台公共能力。 |
 | BR-12-11 | **不做**无回滚脚本的发布；**不跳过** DML 回填与幂等。 |
 | BR-12-12 | 每次交付前自查第 10 节验收项，确保 B/C/D 全部可验证通过。 |
+
+---
+
+## 13. 决策变更记录
+
+| 日期 | 变更项 | 原决策 | 新决策（覆盖原决策） | 依据 |
+|---|---|---|---|---|
+| 2026-12-07 | Web 前端技术栈 | Vue 3 + TypeScript + Vite + Element Plus + Pinia + Vue Router（BR-2-04、表 3-2） | 纯静态前端：HTML + CSS + 原生 JavaScript + Layui 2.9.27（本地 vendor 离线可用），不安装 Node.js、不引入 npm/构建步骤 | 用户最新指令："vue只用纯前端，不要安装nodejs""不适用vue了，你随便用个其他纯前端插件" |
+| 2026-12-07 | 数据权限约束 | 不变 | 不变；静态前端仅负责展示与交互，后端仍强制数据权限（BR-6-01），前端隐藏不是安全边界 | 用户未要求变更安全边界 |
+
+补充说明：
+- 纯静态前端目录：`src/frontend/xingchi-web/`（入口 `index.html`，样式 `css/app.css`，逻辑 `js/app.js`，请求封装 `js/api.js`，Layui 位于 `vendor/layui/`）。
+- 表单字段、控件、校验与操作仍由后端元数据声明驱动（`/api/metadata/Contract`），前端不硬编码字段（BR-4-06 / BR-4-09）。
+- 字典展示通过 `/api/dictionary/{dictCode}` 获取编码与名称，前端不硬编码字典名称（BR-4-13）。
+- 高危操作仍需人工与二次确认，由后端强制（BR-5-07）。

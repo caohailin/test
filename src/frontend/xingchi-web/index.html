@@ -1,12 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>星驰会展运营管理平台</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星驰会展运营管理平台</title>
+  <link rel="stylesheet" href="vendor/layui/dist/css/layui.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="layui-layout-body">
+<div class="layui-layout layui-layout-admin">
+
+  <div class="layui-header">
+    <div class="layui-logo">星驰会展运营管理平台</div>
+    <ul class="layui-nav layui-layout-right">
+      <li class="layui-nav-item"><a href="javascript:;">财务/管理层</a></li>
+      <li class="layui-nav-item"><a href="javascript:;" id="btnProfile">账号</a></li>
+    </ul>
+  </div>
+
+  <div class="layui-side layui-bg-black">
+    <div class="layui-side-scroll">
+      <ul class="layui-nav layui-nav-tree" lay-filter="sideMenu">
+        <li class="layui-nav-item layui-this"><a href="javascript:;" data-page="dashboard">经营看板</a></li>
+        <li class="layui-nav-item"><a href="javascript:;" data-page="chain">业务主链</a></li>
+        <li class="layui-nav-item"><a href="javascript:;" data-page="metadata">元数据表单</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="layui-body">
+    <div style="padding: 20px;">
+
+      <div id="page-dashboard" class="page">
+        <fieldset class="layui-elem-field layui-field-title"><legend>经营看板</legend></fieldset>
+        <div class="layui-row layui-col-space15">
+          <div class="layui-col-md4"><div class="layui-card"><div class="layui-card-header">收入链</div><div class="layui-card-body">线索 → 商机 → 报价 → 合同 → 立项 → 交付 → 开票 → 收款 → 核销</div></div></div>
+          <div class="layui-col-md4"><div class="layui-card"><div class="layui-card-header">交付链</div><div class="layui-card-body">立项 → 组队 → 排期 → 任务与现场执行 → 验收 → 结项 → 复盘</div></div></div>
+          <div class="layui-col-md4"><div class="layui-card"><div class="layui-card-header">损益链</div><div class="layui-card-body">收入确认 + 成本归集（工时×费率 + 分包 + 物料 + 差旅）→ 实时损益</div></div></div>
+        </div>
+        <div class="layui-row layui-col-space15" style="margin-top:15px;">
+          <div class="layui-col-md12">
+            <div class="layui-card">
+              <div class="layui-card-header">主链节点状态（示例）</div>
+              <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm">
+                  <thead><tr><th>节点</th><th>单据编号</th><th>状态</th><th>签约主体</th></tr></thead>
+                  <tbody id="chainSample"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-chain" class="page" style="display:none;">
+        <fieldset class="layui-elem-field layui-field-title"><legend>业务主链</legend></fieldset>
+        <div class="layui-card"><div class="layui-card-body">
+          <p>三条主链以 <b>项目ID</b> 贯通：收入链描述钱怎么来、交付链描述活怎么干、损益链描述赚了多少。</p>
+          <p>单据统一状态机：草稿 → 已提交 → 审核中 → 已生效；反审核统一回草稿。非法跃迁由后端拒绝。</p>
+        </div></div>
+      </div>
+
+      <div id="page-metadata" class="page" style="display:none;">
+        <fieldset class="layui-elem-field layui-field-title"><legend>元数据驱动表单（销售合同）</legend></fieldset>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            字段由后端元数据声明驱动，前端不硬编码
+            <button class="layui-btn layui-btn-xs layui-btn-normal" id="btnReloadMeta" style="float:right;">重新加载</button>
+          </div>
+          <div class="layui-card-body">
+            <form class="layui-form" lay-filter="metaForm" id="metaForm"></form>
+            <div id="metaMessage" class="layui-bg-red" style="padding:8px;display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="layui-footer">星驰会展 · 开发边界规则见 DEV_BOUNDARY_RULES.md</div>
+</div>
+
+<script src="vendor/layui/dist/layui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
 </html>

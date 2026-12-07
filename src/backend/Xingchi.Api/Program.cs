@@ -21,12 +21,11 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// 允许 Vue 开发服务器跨域访问（仅开发环境）
+// 纯静态前端可通过 file:// 或任意本地静态服务器打开；仅开发环境放宽来源（BR-6-01 权限仍由后端强制）
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("DevCors", policy =>
-        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
-              .AllowAnyHeader().AllowAnyMethod().AllowCredentials());
+        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 });
 
 var app = builder.Build();

@@ -6,7 +6,7 @@
 
 ## 一期交付范围
 
-- Web 管理后台（Vue 3）
+- Web 管理后台（**纯静态前端**，无需 Node.js）
 - Android 现场端（uni-app，后续迭代；本期不创建桌面客户端）
 
 ## 版本锁定（实现阶段确认项）
@@ -17,12 +17,9 @@
 | PostgreSQL | 服务端由部署环境决定 |
 | Entity Framework Core | 8.0.11 |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 8.0.11 |
-| Vue | 3.5.13 |
-| Vite | 6.0.7 |
-| TypeScript | 5.7.3 |
-| Element Plus | 2.9.5 |
-| Pinia | 2.3.0 |
-| Vue Router | 4.5.0 |
+| Layui（纯静态 UI 库，本地 vendor） | 2.9.27 |
+
+> 2026-12-07 用户决策变更：前端由 Vue 3 + Vite + TypeScript 改为纯静态 HTML/CSS/原生 JS + Layui，不安装 Node.js。详见 `DEV_BOUNDARY_RULES.md` 第 13 节。
 
 ## 目录结构
 
@@ -33,7 +30,12 @@ src/backend/
   Xingchi.Domain/         领域层：实体、状态机、服务接口
   Xingchi.Infrastructure/ 平台底座 + 数据层：EF Core、编号服务、权限、元数据、迁移
   Xingchi.Shared/         共享常量、枚举、响应包装
-src/frontend/xingchi-web/ Web 管理后台
+src/frontend/xingchi-web/
+  index.html              管理后台入口（直接双击打开即可）
+  css/app.css             布局样式
+  js/api.js               原生 fetch API 封装
+  js/app.js               主链看板 + 元数据驱动表单渲染
+  vendor/layui/           Layui 2.9.27 本地资源（离线可用）
 ```
 
 依赖方向：Api → Application / Infrastructure / Shared；Application → Domain / Shared；Infrastructure → Application / Domain / Shared。业务模块不自建附件、日志、消息等公共能力。
@@ -66,13 +68,18 @@ API 启动后：`http://localhost:5080`，Swagger 在 `/swagger`，健康检查 
 
 ### 3. 前端
 
-```bash
-cd src/frontend/xingchi-web
-npm install
-npm run dev
+**无需安装任何东西**，直接用浏览器打开：
+
+```
+src/frontend/xingchi-web/index.html
 ```
 
-开发服务器 `http://localhost:5173`，`/api` 代理到后端 `http://localhost:5080`。
+也可以用任意静态服务器托管该目录（如 IIS、nginx、`python -m http.server`）。前端通过 `js/api.js` 中的 `baseUrl` 调用后端 API，默认 `http://localhost:5080`；开发环境后端已放宽 CORS，生产环境需按实际域名收紧。
+
+页面功能：
+- 经营看板：三条主链、单据示例表
+- 业务主链：状态机与主链说明
+- 元数据表单：从 `/api/metadata/Contract` 拉取声明动态渲染字段，从 `/api/dictionary/{code}` 拉取字典项，前端不硬编码字段与字典名称
 
 ## 已落地的核心规则
 
