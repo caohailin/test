@@ -19,7 +19,7 @@ dotnet run --project src/Xingchi.Api/Xingchi.Api.csproj --urls http://127.0.0.1:
 | `finance@xc.com` | 财务 |
 | `field@xc.com` | 现场执行 |
 
-未配置 `ConnectionStrings:Default` 时使用 EF Core InMemory（便于本地直接运行）；配置 PostgreSQL 连接串后切换为 Npgsql。生产环境请替换 `Jwt:Key`。
+`appsettings.json` 已配置 PostgreSQL 连接串（localhost:5432 / xingchi）。应用使用独立 schema `xingchi_app` 存放业务表，不触碰数据库中已有其他表；启动时执行嵌入式迁移脚本并初始化种子数据。若清空连接串则回退 EF Core InMemory。生产环境请替换 `Jwt:Key`。
 
 ## 工程结构
 

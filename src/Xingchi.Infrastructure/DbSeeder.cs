@@ -9,7 +9,11 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(AppDbContext db)
     {
-        await db.Database.EnsureCreatedAsync();
+        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
+            await db.Database.EnsureCreatedAsync();
+        else
+            await ApplyMigrationsAsync(db);
+
         if (await db.Users.AnyAsync()) return;
 
         db.Users.AddRange(
@@ -85,6 +89,20 @@ public static class DbSeeder
 
         SeedBusinessRecords(db);
         await db.SaveChangesAsync();
+    }
+
+    private static async Task ApplyMigrationsAsync(AppDbContext db)
+    {
+        var assembly = typeof(DbSeeder).Assembly;
+        var resourceName = assembly.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("V1.0.0__init.up.sql", StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("未找到嵌入式迁移脚本 V1.0.0__init.up.sql");
+
+        await using var stream = assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException("无法读取迁移脚本");
+        using var reader = new StreamReader(stream);
+        var sql = await reader.ReadToEndAsync();
+        await db.Database.ExecuteSqlRawAsync(sql);
     }
 
     private static void SeedBusinessRecords(AppDbContext db)

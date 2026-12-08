@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Xingchi.Domain;
 using Task = System.Threading.Tasks.Task;
@@ -26,6 +27,9 @@ public sealed class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // 与应用同名的独立 schema，避免与数据库中其他系统的表冲突
+        modelBuilder.HasDefaultSchema("xingchi_app");
 
         var records = modelBuilder.Entity<EntityBase>();
         records.HasDiscriminator<string>("EntityType")
@@ -61,12 +65,39 @@ public sealed class AppDbContext : DbContext
         modelBuilder.Entity<NumberSequence>().HasIndex(s => new { s.DocType, s.DateKey }).IsUnique();
         modelBuilder.Entity<PresentationToken>().HasIndex(t => t.Token).IsUnique();
 
+        var tableNames = new Dictionary<Type, string>
+        {
+            [typeof(EntityBase)] = "records",
+            [typeof(AppUser)] = "app_users",
+            [typeof(DataGrant)] = "data_grants",
+            [typeof(AuditLog)] = "audit_logs",
+            [typeof(DictItem)] = "dict_items",
+            [typeof(MetaFieldDef)] = "meta_fields",
+            [typeof(MetaActionDef)] = "meta_actions",
+            [typeof(NumberSequence)] = "number_sequences",
+            [typeof(Notification)] = "notifications",
+            [typeof(AttachmentMeta)] = "attachments",
+            [typeof(WebhookSubscription)] = "webhook_subscriptions",
+            [typeof(JobDefinition)] = "jobs",
+            [typeof(PresentationToken)] = "presentation_tokens"
+        };
+
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            foreach (var property in entityType.GetProperties().Where(p => p.ClrType == typeof(decimal)))
+            if (entityType.BaseType is null && tableNames.TryGetValue(entityType.ClrType, out var table))
+                entityType.SetTableName(table);
+
+            foreach (var property in entityType.GetProperties())
             {
-                property.SetColumnType("numeric(18,2)");
+                property.SetColumnName(ToSnake(property.Name));
+                if (property.ClrType == typeof(decimal))
+                    property.SetColumnType("numeric(18,2)");
+                if (property.Name is "DataJson" or "BeforeJson" or "AfterJson")
+                    property.SetColumnType("jsonb");
             }
         }
     }
+
+    private static string ToSnake(string name)
+        => Regex.Replace(name, "(?<!^)([A-Z])", "_$1").ToLowerInvariant();
 }

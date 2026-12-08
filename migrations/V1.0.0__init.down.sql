@@ -1,3 +1,5 @@
+SET search_path TO xingchi_app;
+
 DROP TABLE IF EXISTS presentation_tokens;
 DROP TABLE IF EXISTS jobs;
 DROP TABLE IF EXISTS webhook_subscriptions;

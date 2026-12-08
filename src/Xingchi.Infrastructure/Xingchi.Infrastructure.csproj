@@ -16,4 +16,8 @@
     <ProjectReference Include="..\Xingchi.Domain\Xingchi.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\migrations\V1.0.0__init.up.sql" Link="Migrations\V1.0.0__init.up.sql" />
+  </ItemGroup>
+
 </Project>

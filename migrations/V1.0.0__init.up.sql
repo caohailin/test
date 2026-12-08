@@ -1,4 +1,7 @@
 -- V1.0.0 初始化：业务记录（TPH 单表 + jsonb 扩展槽）与平台底座表
+CREATE SCHEMA IF NOT EXISTS xingchi_app;
+SET search_path TO xingchi_app;
+
 CREATE TABLE IF NOT EXISTS records (
     id uuid PRIMARY KEY,
     entity_type varchar(64) NOT NULL,
