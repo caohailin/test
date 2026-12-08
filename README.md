@@ -25,8 +25,7 @@ dotnet run --project src/Xingchi.Api/Xingchi.Api.csproj --urls http://127.0.0.1:
 
 - `src/Xingchi.Domain`：实体、元数据目录、统一状态机、权限公式。
 - `src/Xingchi.Infrastructure`：DbContext、种子数据、编号服务。
-- `src/Xingchi.Api`：Web API + 平台公共能力 + 可直接运行的 Web UI（`wwwroot`）。
-- `web/`：Vue 3 + TypeScript + Vite + layui 源码（按边界约束保留；当前环境无 Node.js，未执行构建）。
+- `src/Xingchi.Api`：Web API + 平台公共能力 + Web UI（`wwwroot`），三者作为同一个 .NET 应用交付。
 - `migrations/`：PostgreSQL 迁移脚本（`up/down`，含 DDL + DML 回填）。
 - `开发边界约束文件.md`：开发边界与红线。
 
@@ -50,6 +49,6 @@ git remote add origin git@github.com:caohailin/test.git
 
 ## 说明
 
-- 运行版 UI 使用 Vue 3 全局构建 + layui CDN，由 `wwwroot` 直接提供，无需 Node.js。
-- `web/` 为 Vite/TS 源码形态，安装 Node.js 后执行 `npm install && npm run dev` 可独立开发。
+- UI 使用 Vue 3 全局构建 + layui CDN，由 `src/Xingchi.Api/wwwroot` 直接提供；无需 Node.js，也不存在独立前端目录。
+- Web 与接口程序同属 `Xingchi.Api` 一个 .NET 应用，启动 API 即同时提供页面与接口。
 - Android 现场端不在本 .NET Web 项目范围内。

@@ -8,10 +8,7 @@ obj/
 TestResults/
 coverage*.xml
 
-# Node / Vue
-node_modules/
-web/dist/
-web/.vite/
+# Local overrides
 *.local
 
 # Uploads / runtime
