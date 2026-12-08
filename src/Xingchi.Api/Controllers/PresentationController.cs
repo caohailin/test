@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Xingchi.Api.Services;
 using Xingchi.Domain;
 using Xingchi.Infrastructure;
-using Task = System.Threading.Tasks.Task;
 using TaskEntity = Xingchi.Domain.Task;
 
 namespace Xingchi.Api.Controllers;

@@ -1,0 +1,54 @@
+@page
+@model Xingchi.Api.Pages.Present.IndexModel
+@{
+    ViewData["Title"] = "投屏演示";
+}
+<div class="page-title">投屏演示（后端字段白名单，仅展示可公开字段）</div>
+
+<form method="post" asp-page-handler="CreateToken" class="toolbar">
+    <select name="projectId" class="layui-select">
+        <option value="">选择项目</option>
+        @foreach (var p in Model.Projects)
+        {
+            <option value="@p.Id">@p.Name</option>
+        }
+    </select>
+    <button class="layui-btn" type="submit">生成投屏链接</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.ProjectName))
+{
+    <div class="present">
+        <div class="present-grid">
+            <div class="present-card"><div class="present-label">项目名称</div><div class="present-value">@Model.ProjectName</div></div>
+            <div class="present-card"><div class="present-label">项目经理</div><div class="present-value">@Model.Manager</div></div>
+            <div class="present-card"><div class="present-label">状态</div><div class="present-value">@Model.Status</div></div>
+        </div>
+        <div class="layui-card">
+            <div class="layui-card-header">任务进度</div>
+            <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm">
+                    <thead><tr><th>任务</th><th>进度</th><th>开始</th><th>结束</th></tr></thead>
+                    <tbody>
+                        @foreach (var task in Model.Tasks)
+                        {
+                            <tr>
+                                <td>@task.Name</td><td>@task.Progress%</td>
+                                <td>@AppPageModel.FmtDate(task.StartAt)</td>
+                                <td>@AppPageModel.FmtDate(task.EndAt)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <form method="post" asp-page-handler="Reveal" class="toolbar">
+            <input type="hidden" name="field" value="project_cost" />
+            <button class="layui-btn layui-btn-warm" type="submit" onclick="return confirm('受控揭示会写入审计日志，确认？');">揭示项目成本（审计）</button>
+        </form>
+    </div>
+}
+else if (Model.ProjectId.HasValue)
+{
+    <div class="err-msg">投屏令牌无效或已过期。</div>
+}

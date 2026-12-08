@@ -1,0 +1,81 @@
+@page
+@model Xingchi.Api.Pages.Data.IndexModel
+@{
+    ViewData["Title"] = Model.Definition?.Label ?? Model.EntityKey;
+}
+<div class="page-title">@ViewData["Title"] 列表</div>
+
+<form method="get" class="toolbar">
+    <input type="hidden" name="entity" value="@Model.EntityKey" />
+    <input class="layui-input search-input" name="Search" value="@Model.Search" placeholder="搜索" />
+    <select class="layui-select" name="Status">
+        <option value="">全部状态</option>
+        @foreach (var item in Model.Dicts.GetValueOrDefault("doc_status") ?? new())
+        {
+            if (item.ItemCode == Model.Status)
+            {
+                <option value="@item.ItemCode" selected>@item.ItemName</option>
+            }
+            else
+            {
+                <option value="@item.ItemCode">@item.ItemName</option>
+            }
+        }
+    </select>
+    <button class="layui-btn" type="submit">查询</button>
+    <a class="layui-btn layui-btn-normal" asp-page="/Data/Edit" asp-route-entity="@Model.EntityKey">新增</a>
+</form>
+
+<table class="layui-table" lay-size="sm">
+    <thead>
+        <tr>
+            @foreach (var field in Model.Fields.Where(f => !new[] { "id", "created_at", "updated_at", "version", "data_json" }.Contains(f.FieldKey)).Take(8))
+            {
+                <th>@field.Label</th>
+            }
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            var id = row.GetValueOrDefault("id")?.ToString() ?? "";
+            <tr>
+                @foreach (var field in Model.Fields.Where(f => !new[] { "id", "created_at", "updated_at", "version", "data_json" }.Contains(f.FieldKey)).Take(8))
+                {
+                    <td>@Model.Display(row, field)</td>
+                }
+                <td class="row-actions">
+                    <a class="layui-btn layui-btn-xs" asp-page="/Data/Edit" asp-route-entity="@Model.EntityKey" asp-route-id="@id">编辑</a>
+                    @foreach (var action in Model.Actions)
+                    {
+                        <form method="post" asp-page-handler="Action" style="display:inline"
+                              onsubmit="@(action.ConfirmRequired ? "return confirm('高危操作，确认执行？');" : "")">
+                            <input type="hidden" name="entity" value="@Model.EntityKey" />
+                            <input type="hidden" name="id" value="@id" />
+                            <input type="hidden" name="action" value="@action.ActionCode" />
+                            <input type="hidden" name="confirm" value="@(action.ConfirmRequired ? "true" : "false")" />
+                            <button class="layui-btn layui-btn-xs @(action.RiskLevel == "high" ? "layui-btn-danger" : (action.RiskLevel == "medium" ? "layui-btn-warm" : "layui-btn-primary"))" type="submit">@action.Label</button>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="Grant" style="display:inline">
+                        <input type="hidden" name="entity" value="@Model.EntityKey" />
+                        <input type="hidden" name="id" value="@id" />
+                        <input name="email" placeholder="授权邮箱" style="width:130px" />
+                        <button class="layui-btn layui-btn-xs layui-btn-primary" type="submit">授权</button>
+                    </form>
+                    <form method="post" asp-page-handler="Delete" style="display:inline" onsubmit="return confirm('确认删除？');">
+                        <input type="hidden" name="entity" value="@Model.EntityKey" />
+                        <input type="hidden" name="id" value="@id" />
+                        <input type="hidden" name="confirm" value="true" />
+                        <button class="layui-btn layui-btn-xs layui-btn-danger" type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Rows.Any())
+        {
+            <tr><td colspan="9" class="empty">暂无数据</td></tr>
+        }
+    </tbody>
+</table>

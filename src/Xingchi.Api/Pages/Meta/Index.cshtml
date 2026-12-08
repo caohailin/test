@@ -1,0 +1,78 @@
+@page
+@model Xingchi.Api.Pages.Meta.IndexModel
+@{
+    ViewData["Title"] = "元数据与字典";
+}
+<div class="page-title">元数据与字典</div>
+
+<div class="toolbar">
+    <span>实体：</span>
+    @foreach (var e in Model.Entities)
+    {
+        <a class="layui-btn layui-btn-xs @(e.Key == Model.EntityKey ? "" : "layui-btn-primary")"
+           asp-page="/Meta/Index" asp-route-entity="@e.Key">@e.Label</a>
+    }
+</div>
+
+<div class="layui-card">
+    <div class="layui-card-header">@Model.EntityKey 字段声明</div>
+    <div class="layui-card-body">
+        <table class="layui-table" lay-size="sm">
+            <thead><tr><th>Key</th><th>名称</th><th>控件</th><th>字典</th><th>必填</th><th>校验</th></tr></thead>
+            <tbody>
+                @foreach (var f in Model.Fields)
+                {
+                    <tr>
+                        <td>@f.FieldKey</td><td>@f.Label</td><td>@f.Control</td><td>@(f.DictCode ?? "-")</td>
+                        <td>@(f.Required ? "是" : "否")</td><td>@(f.RulesJson ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <form method="post" asp-page-handler="AddField" class="toolbar">
+            <input type="hidden" name="EntityKey" value="@Model.EntityKey" />
+            <input class="layui-input" name="FieldKey" placeholder="field_key" style="width:150px" />
+            <input class="layui-input" name="Label" placeholder="字段名称" style="width:150px" />
+            <input class="layui-input" name="Control" placeholder="text" style="width:110px" />
+            <input class="layui-input" name="DictCode" placeholder="字典编码(可选)" style="width:150px" />
+            <button class="layui-btn" type="submit">注册字段</button>
+        </form>
+    </div>
+</div>
+
+<div class="layui-card" style="margin-top:16px">
+    <div class="layui-card-header">字典维护</div>
+    <div class="layui-card-body">
+        <div class="toolbar">
+            @foreach (var code in Model.Dicts.Keys)
+            {
+                <a class="layui-btn layui-btn-xs @(code == Model.ActiveDict ? "" : "layui-btn-primary")"
+                   asp-page="/Meta/Index" asp-route-dict="@code" asp-route-entity="@Model.EntityKey">@code</a>
+            }
+        </div>
+        <table class="layui-table" lay-size="sm">
+            <thead><tr><th>编码</th><th>名称</th><th>排序</th><th>操作</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Dicts.GetValueOrDefault(Model.ActiveDict) ?? new())
+                {
+                    <tr>
+                        <td>@item.ItemCode</td><td>@item.ItemName</td><td>@item.Sort</td>
+                        <td>
+                            <form method="post" asp-page-handler="DeleteDict" style="display:inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="dict" value="@Model.ActiveDict" />
+                                <button class="layui-btn layui-btn-xs layui-btn-danger" type="submit">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <form method="post" asp-page-handler="AddDict" class="toolbar">
+            <input type="hidden" name="DictCode" value="@Model.ActiveDict" />
+            <input class="layui-input" name="ItemCode" placeholder="编码" style="width:160px" />
+            <input class="layui-input" name="ItemName" placeholder="名称" style="width:200px" />
+            <button class="layui-btn" type="submit">新增字典项</button>
+        </form>
+    </div>
+</div>

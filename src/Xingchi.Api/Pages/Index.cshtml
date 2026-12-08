@@ -1,0 +1,38 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "经营看板";
+}
+<div class="page-title">经营看板</div>
+<div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">有效合同额</div><div class="stat-value">¥@Model.Num(Model.Dashboard.GetValueOrDefault("effective_contract_amount"))</div></div>
+    <div class="stat-card"><div class="stat-label">确认收入</div><div class="stat-value">¥@Model.Num(Model.Dashboard.GetValueOrDefault("recognized_revenue"))</div></div>
+    <div class="stat-card"><div class="stat-label">归集成本</div><div class="stat-value">¥@Model.Num(Model.Dashboard.GetValueOrDefault("total_cost"))</div></div>
+    <div class="stat-card"><div class="stat-label">项目毛利</div><div class="stat-value @(Convert.ToDecimal(Model.Dashboard.GetValueOrDefault("profit") ?? 0) >= 0 ? "profit" : "loss")">¥@Model.Num(Model.Dashboard.GetValueOrDefault("profit"))</div></div>
+    <div class="stat-card"><div class="stat-label">待审批</div><div class="stat-value">@Model.Dashboard.GetValueOrDefault("pending_approvals")</div></div>
+    <div class="stat-card"><div class="stat-label">应收余额</div><div class="stat-value">¥@Model.Num(Model.Dashboard.GetValueOrDefault("receivable_balance"))</div></div>
+</div>
+<div class="layui-card">
+    <div class="layui-card-header">账龄与应收</div>
+    <div class="layui-card-body">
+        <table class="layui-table" lay-size="sm">
+            <thead><tr><th>发票号</th><th>签约主体</th><th>开票金额</th><th>应收余额</th><th>账龄(天)</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Aging)
+                {
+                    <tr>
+                        <td>@row.GetValueOrDefault("doc_no")</td>
+                        <td>@row.GetValueOrDefault("sign_entity_code")</td>
+                        <td>¥@Model.Num(row.GetValueOrDefault("invoiced_amount"))</td>
+                        <td>¥@Model.Num(row.GetValueOrDefault("balance"))</td>
+                        <td>@row.GetValueOrDefault("age_days")</td>
+                    </tr>
+                }
+                @if (!Model.Aging.Any())
+                {
+                    <tr><td colspan="5" class="empty">暂无应收</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

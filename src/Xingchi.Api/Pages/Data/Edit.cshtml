@@ -1,0 +1,77 @@
+@page
+@model Xingchi.Api.Pages.Data.EditModel
+@{
+    ViewData["Title"] = (Model.Id.HasValue ? "编辑 " : "新增 ") + (Model.Definition?.Label ?? Model.EntityKey);
+}
+<div class="page-title">@ViewData["Title"]</div>
+
+<form method="post" class="layui-form">
+    <input type="hidden" name="entity" value="@Model.EntityKey" />
+    @if (Model.Id.HasValue)
+    {
+        <input type="hidden" name="id" value="@Model.Id.Value" />
+    }
+    <div class="layui-card">
+        <div class="layui-card-body">
+            @foreach (var field in Model.Fields)
+            {
+                var name = $"Form[{field.FieldKey}]";
+                var value = Model.Form.GetValueOrDefault(field.FieldKey) ?? "";
+                <div class="layui-form-item field-row">
+                    <label class="layui-form-label">@field.Label@(field.Required ? Html.Raw("<span class='req'>*</span>") : null)</label>
+                    <div class="layui-input-block">
+                        @if (field.Control == "select")
+                        {
+                            <select name="@name" class="layui-select">
+                                <option value="">请选择</option>
+                                @foreach (var item in Model.Dicts.GetValueOrDefault(field.DictCode ?? "") ?? new())
+                                {
+                                    if (item.ItemCode == value)
+                                    {
+                                        <option value="@item.ItemCode" selected>@item.ItemName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.ItemCode">@item.ItemName</option>
+                                    }
+                                }
+                                @if (!string.IsNullOrWhiteSpace(value) && !(Model.Dicts.GetValueOrDefault(field.DictCode ?? "") ?? new()).Any(i => i.ItemCode == value))
+                                {
+                                    <option value="@value" selected>@value</option>
+                                }
+                            </select>
+                        }
+                        else if (field.Control == "textarea")
+                        {
+                            <textarea name="@name" class="layui-textarea" rows="3">@value</textarea>
+                        }
+                        else if (field.Control == "checkbox")
+                        {
+                            <input type="checkbox" name="@name" value="true" checked="@(value == "True")" />
+                        }
+                        else if (field.Control == "number")
+                        {
+                            <input type="number" name="@name" class="layui-input" value="@value" />
+                        }
+                        else if (field.Control == "date")
+                        {
+                            <input type="date" name="@name" class="layui-input" value="@(string.IsNullOrWhiteSpace(value) ? "" : value[..10])" />
+                        }
+                        else if (field.Control == "datetime")
+                        {
+                            <input type="datetime-local" name="@name" class="layui-input" value="@(value.Length >= 16 ? value[..16].Replace(' ', 'T') : value)" />
+                        }
+                        else
+                        {
+                            <input type="text" name="@name" class="layui-input" value="@value" />
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="toolbar" style="margin-top:14px">
+        <button class="layui-btn" type="submit">保存</button>
+        <a class="layui-btn layui-btn-primary" asp-page="/Data/Index" asp-route-entity="@Model.EntityKey">返回</a>
+    </div>
+</form>

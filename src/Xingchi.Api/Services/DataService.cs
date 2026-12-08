@@ -2,7 +2,6 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xingchi.Domain;
 using Xingchi.Infrastructure;
-using Task = System.Threading.Tasks.Task;
 
 namespace Xingchi.Api.Services;
 

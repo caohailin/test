@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -18,7 +19,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? "xingchi-dev-signing-key-please-change-in-production-32bytes";
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+
+// 同一个 .NET 应用：API 用 Bearer，Razor Pages 用 Cookie；带 Authorization 头时自动走 Bearer。
+builder.Services.AddAuthentication("BearerOrCookies")
+    .AddPolicyScheme("BearerOrCookies", "Bearer or Cookies", options =>
+    {
+        options.ForwardDefaultSelector = ctx =>
+            ctx.Request.Headers.ContainsKey("Authorization")
+                ? JwtBearerDefaults.AuthenticationScheme
+                : CookieAuthenticationDefaults.AuthenticationScheme;
+    })
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -31,6 +41,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
         };
+    })
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login";
+        options.AccessDeniedPath = "/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(12);
     });
 builder.Services.AddAuthorization();
 
@@ -39,6 +55,7 @@ builder.Services.AddScoped<DataService>();
 builder.Services.AddScoped<FinanceService>();
 
 builder.Services.AddControllers();
+builder.Services.AddRazorPages();
 builder.Services.AddOpenApi();
 builder.Services.AddCors(policy => policy.AddDefaultPolicy(cors =>
     cors.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
@@ -59,14 +76,25 @@ app.Use(async (context, next) =>
     catch (ApiException ex)
     {
         context.Response.StatusCode = ex.Status;
-        await context.Response.WriteAsJsonAsync(new { code = ex.Status, message = ex.Message, data = (object?)null });
+        if (context.Request.Path.StartsWithSegments("/api"))
+            await context.Response.WriteAsJsonAsync(new { code = ex.Status, message = ex.Message, data = (object?)null });
+        else
+            await context.Response.WriteAsync($"操作失败：{ex.Message}");
     }
     catch (Exception ex)
     {
         context.Response.StatusCode = 500;
-        await context.Response.WriteAsJsonAsync(new { code = 500, message = ex.Message, data = (object?)null });
+        if (context.Request.Path.StartsWithSegments("/api"))
+            await context.Response.WriteAsJsonAsync(new { code = 500, message = ex.Message, data = (object?)null });
+        else
+            await context.Response.WriteAsync($"系统错误：{ex.Message}");
     }
 });
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error");
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -74,12 +102,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+app.UseStaticFiles();
+app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseDefaultFiles();
-app.UseStaticFiles();
 
 app.MapControllers();
-app.MapFallbackToFile("index.html");
+app.MapRazorPages();
 
 app.Run();

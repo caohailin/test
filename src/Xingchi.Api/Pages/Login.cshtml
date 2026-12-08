@@ -1,0 +1,55 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "登录";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>登录 - 星驰会展运营管理平台</title>
+    <link rel="stylesheet" href="https://unpkg.com/layui@2.9.16/dist/css/layui.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+<div class="login-wrap">
+    <div class="layui-card login-card">
+        <div class="layui-card-header">星驰会展运营管理平台</div>
+        <div class="layui-card-body">
+            <form method="post">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">账号</label>
+                    <div class="layui-input-block">
+                        <input class="layui-input" asp-for="LoginEmail" placeholder="admin@xc.com" />
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">密码</label>
+                    <div class="layui-input-block">
+                        <input class="layui-input" type="password" asp-for="Password" placeholder="123456" />
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button class="layui-btn layui-btn-normal" type="submit">登录</button>
+                    </div>
+                </div>
+            </form>
+            <div class="demo-accounts">
+                <div>演示账号（密码 123456）：</div>
+                <a class="demo-chip" href="/Login?email=admin@xc.com">管理员</a>
+                <a class="demo-chip" href="/Login?email=sales@xc.com">销售</a>
+                <a class="demo-chip" href="/Login?email=pm@xc.com">项目经理</a>
+                <a class="demo-chip" href="/Login?email=finance@xc.com">财务</a>
+                <a class="demo-chip" href="/Login?email=field@xc.com">现场执行</a>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="err-msg">@Model.ErrorMessage</div>
+            }
+        </div>
+    </div>
+</div>
+</body>
+</html>

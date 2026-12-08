@@ -1,0 +1,104 @@
+@page
+@model Xingchi.Api.Pages.Platform.IndexModel
+@{
+    ViewData["Title"] = "平台公共能力";
+}
+<div class="page-title">平台公共能力</div>
+<div class="toolbar">
+    <a class="layui-btn layui-btn-xs @(Model.Tab == "audit-logs" ? "" : "layui-btn-primary")" asp-page="/Platform/Index" asp-route-tab="audit-logs">操作日志</a>
+    <a class="layui-btn layui-btn-xs @(Model.Tab == "notifications" ? "" : "layui-btn-primary")" asp-page="/Platform/Index" asp-route-tab="notifications">消息提醒</a>
+    <a class="layui-btn layui-btn-xs @(Model.Tab == "webhooks" ? "" : "layui-btn-primary")" asp-page="/Platform/Index" asp-route-tab="webhooks">Webhook</a>
+    <a class="layui-btn layui-btn-xs @(Model.Tab == "jobs" ? "" : "layui-btn-primary")" asp-page="/Platform/Index" asp-route-tab="jobs">定时任务</a>
+    <a class="layui-btn layui-btn-xs @(Model.Tab == "search" ? "" : "layui-btn-primary")" asp-page="/Platform/Index" asp-route-tab="search">全局搜索</a>
+</div>
+
+@if (Model.Tab == "audit-logs")
+{
+    <table class="layui-table" lay-size="sm">
+        <thead><tr><th>时间</th><th>用户</th><th>动作</th><th>实体</th><th>记录ID</th></tr></thead>
+        <tbody>
+            @foreach (var log in Model.AuditLogs)
+            {
+                <tr><td>@log.At.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@log.UserEmail</td><td>@log.Action</td><td>@log.EntityKey</td><td>@log.RecordId</td></tr>
+            }
+        </tbody>
+    </table>
+}
+else if (Model.Tab == "notifications")
+{
+    <table class="layui-table" lay-size="sm">
+        <thead><tr><th>内容</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+            @foreach (var n in Model.Notifications)
+            {
+                <tr>
+                    <td>@n.Message</td><td>@n.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@(n.Read ? "已读" : "未读")</td>
+                    <td>
+                        @if (!n.Read)
+                        {
+                            <form method="post" asp-page-handler="ReadNotification">
+                                <input type="hidden" name="id" value="@n.Id" />
+                                <button class="layui-btn layui-btn-xs" type="submit">标记已读</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (Model.Tab == "webhooks")
+{
+    <table class="layui-table" lay-size="sm">
+        <thead><tr><th>事件</th><th>URL</th><th>启用</th></tr></thead>
+        <tbody>
+            @foreach (var w in Model.Webhooks)
+            {
+                <tr><td>@w.Event</td><td>@w.Url</td><td>@(w.Enabled ? "是" : "否")</td></tr>
+            }
+        </tbody>
+    </table>
+    <form method="post" asp-page-handler="AddWebhook" class="toolbar">
+        <input class="layui-input" name="eventName" placeholder="事件，如 contract.effective" style="width:220px" />
+        <input class="layui-input" name="url" placeholder="回调地址" style="width:320px" />
+        <button class="layui-btn" type="submit">新增订阅</button>
+    </form>
+}
+else if (Model.Tab == "jobs")
+{
+    <table class="layui-table" lay-size="sm">
+        <thead><tr><th>任务</th><th>Cron</th><th>启用</th><th>上次运行</th><th>操作</th></tr></thead>
+        <tbody>
+            @foreach (var j in Model.Jobs)
+            {
+                <tr>
+                    <td>@j.Name</td><td>@j.Cron</td><td>@(j.Enabled ? "是" : "否")</td>
+                    <td>@(j.LastRunAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                    <td>
+                        <form method="post" asp-page-handler="RunJob">
+                            <input type="hidden" name="id" value="@j.Id" />
+                            <button class="layui-btn layui-btn-xs" type="submit">立即运行</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (Model.Tab == "search")
+{
+    <form method="post" asp-page-handler="Search" class="toolbar">
+        <input class="layui-input search-input" name="q" placeholder="输入关键词" />
+        <button class="layui-btn" type="submit">搜索</button>
+    </form>
+    <table class="layui-table" lay-size="sm">
+        <thead><tr><th>实体</th><th>记录ID</th><th>状态</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.SearchResults)
+            {
+                <tr><td>@r.Entity</td><td>@r.Id</td><td>@r.Status</td></tr>
+            }
+        </tbody>
+    </table>
+}
