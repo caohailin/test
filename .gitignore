@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+TestResults/
+coverage*.xml
+
+# Node / Vue
+node_modules/
+web/dist/
+web/.vite/
+*.local
+
+# Uploads / runtime
+src/Xingchi.Api/wwwroot/uploads/
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
